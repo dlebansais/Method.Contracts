@@ -19,6 +19,20 @@ image: Visual Studio 2026
 init:
   - git config --global core.autocrlf input
 
+# Temporary: the image's .NET 10 SDK is too old (its implicit ILCompiler package for PublishAot has a known vulnerability).
+# This step fails on purpose once the image ships a recent enough SDK, as a reminder to remove it.
+install:
+  - ps: |
+      $MinimumSdk = [version]'10.0.405'
+      $InstalledSdks = dotnet --list-sdks | ForEach-Object { [version](($_ -split ' ')[0] -replace '-.*$', '') }
+      Write-Output "SDKs on the image: $($InstalledSdks -join ', ')"
+      if ($InstalledSdks | Where-Object { $_.Major -eq $MinimumSdk.Major -and $_.Minor -eq $MinimumSdk.Minor -and $_ -ge $MinimumSdk }) {
+        throw "The image already has a .NET SDK $MinimumSdk or later: remove the install step from appveyor.yml."
+      }
+      Invoke-WebRequest https://dot.net/v1/dotnet-install.ps1 -OutFile dotnet-install.ps1
+      ./dotnet-install.ps1 -Channel 10.0 -InstallDir "$env:ProgramFiles\dotnet"
+  - dotnet --list-sdks
+
 environment:
 # value: <password to decrypt snk file>
   SnkPassword:

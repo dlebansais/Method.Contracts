@@ -9,9 +9,9 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 
-/// <summary>
+/// <content>
 /// A set of tools to enforce contracts in methods.
-/// </summary>
+/// </content>
 public static partial class Contract
 {
     /// <summary>
